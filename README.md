@@ -8,9 +8,12 @@ A comprehensive fintech platform for digital wallet management, featuring transa
 - [Features](#features)
 - [Project Structure](#project-structure)
 - [Getting Started](#getting-started)
+- [Environment Variables](#environment-variables)
 - [Technical Decisions](#technical-decisions)
 - [API Documentation](#api-documentation)
+- [Error Handling](#error-handling)
 - [Testing](#testing)
+- [Troubleshooting](#troubleshooting)
 - [Contributing](#contributing)
 
 ## Technology Stack
@@ -28,7 +31,7 @@ A comprehensive fintech platform for digital wallet management, featuring transa
 - **React 18** with **TypeScript**
 - **Vite** (Build tool)
 - **React Router** (Routing)
-- **Tailwind CSS 4.1** (100% utility-first styling)
+- **Tailwind CSS** (utility-first styling)
 - **Axios** (HTTP client)
 - **Recharts** (Data visualisation)
 - **React Hook Form + Zod** (Form validation)
@@ -65,11 +68,14 @@ A comprehensive fintech platform for digital wallet management, featuring transa
 
 ### User Experience
 - **Mobile-first** responsive design
-- **WCAG 2.1 AA** accessibility compliance
+- **WCAG 2.1 AA** accessibility compliance (semantic HTML, ARIA, focus management, live regions for toasts)
 - **Multi-language support** (English, Brazilian Portuguese, European Portuguese)
 - Nubank-inspired modern UI
 - Smooth animations and transitions
 - Touch-friendly interface
+- **Toast notifications** for success and error feedback (accessible, auto-dismiss)
+- **404 page** for unknown routes with navigation options
+- **Loading skeletons** for better perceived performance
 
 ## Project Structure
 
@@ -77,12 +83,9 @@ A comprehensive fintech platform for digital wallet management, featuring transa
 fintech-digital-wallet/
 ├── backend/                    # Spring Boot application
 │   ├── src/main/java/com/fintech/wallet/
-│   │   ├── domain/            # Domain entities and business rules
+│   │   ├── domain/            # Domain entities, business rules, exceptions
 │   │   ├── application/       # Use cases and business services
-│   │   ├── infrastructure/    # Technical implementations
-│   │   │   ├── persistence/   # JPA repositories
-│   │   │   ├── security/      # JWT and security config
-│   │   │   └── mappers/       # Entity-DTO mappers
+│   │   ├── infrastructure/    # Persistence, security, mappers, exception handler
 │   │   └── interfaces/        # REST controllers and DTOs
 │   └── src/main/resources/
 │       ├── db/migration/      # Flyway migrations
@@ -90,8 +93,8 @@ fintech-digital-wallet/
 ├── frontend/                   # React + TypeScript application
 │   └── src/
 │       ├── app/
-│       │   ├── core/          # Global services, auth, guards
-│       │   ├── shared/        # Reusable components
+│       │   ├── core/          # Services, auth, guards, context (toast)
+│       │   ├── shared/        # Reusable components (Button, Card, Input, Toast, Skeleton)
 │       │   ├── features/      # Feature-based modules
 │       │   │   ├── auth/      # Authentication
 │       │   │   ├── home/      # Home page
@@ -154,7 +157,7 @@ npm install
 
 2. **Configure environment variables:**
 Create a `.env` file in the `frontend/` directory:
-```
+```env
 VITE_API_URL=http://localhost:8080/api
 ```
 
@@ -164,6 +167,16 @@ npm run dev
 ```
 
 The frontend will be available at `http://localhost:5173`
+
+### Environment Variables
+
+| Variable | Where | Description |
+|----------|--------|-------------|
+| `VITE_API_URL` | Frontend | Base URL da API (ex: `http://localhost:8080/api`). Em desenvolvimento, o proxy do Vite pode ser usado sem variável. |
+| `spring.datasource.url` | Backend | JDBC URL do PostgreSQL (ex: `jdbc:postgresql://localhost:5432/wallet_db`) |
+| `spring.datasource.username` | Backend | Usuário do banco |
+| `spring.datasource.password` | Backend | Senha do banco |
+| `jwt.secret` (opcional) | Backend | Chave secreta para assinatura do JWT (ver `application.yml`) |
 
 ### Running Tests
 
@@ -245,7 +258,7 @@ API documentation is available via Swagger:
 
 #### Transactions
 - `POST /api/transactions` - Create transaction (protected)
-- `GET /api/transactions` - List transactions with filters (protected)
+- `GET /api/transactions` - List transactions with filters; query params: `type`, `categoryId`, `startDate`, `endDate`, `limit` (protected)
 
 #### Categories
 - `GET /api/categories` - List categories (protected)
@@ -256,6 +269,48 @@ API documentation is available via Swagger:
 #### Payments
 - `POST /api/payments` - Create payment (protected)
 - `GET /api/payments` - List payments (protected)
+
+### Error Handling
+
+As respostas de erro da API seguem o formato padronizado `ApiErrorDTO`:
+
+```json
+{
+  "timestamp": "2025-02-28T12:00:00Z",
+  "status": 422,
+  "error": "Unprocessable Entity",
+  "message": "Saldo insuficiente. Saldo atual: 100.00",
+Fix the following issues. The issues can be from different files or can overlap on same lines in one file.
+
+- Verify each finding against the current code and only fix it if needed.
+
+In @README.md around lines 158 - 162, The fenced code block that shows the environment variable (the block containing "VITE_API_URL=http://localhost:8080/api") is missing a language specifier; update the README.md code fence from ``` to a language-specified fence such as ```bash or ```env so the snippet renders with proper syntax highlighting and improved readability (update the specific fenced block shown in the diff).
+
+- Verify each finding against the current code and only fix it if needed.
+
+In @README.md around lines 82 - 110, The fenced code block in README.md that shows the project tree lacks a language specifier; update that block by adding an explicit language tag (e.g., use "text" or "bash") after the opening triple backticks so the snippet renders correctly (replace the existing "```" with "```text" or similar) while keeping the content of the directory tree unchanged.
+
+- Verify each finding against the current code and only fix it if needed.
+
+In @frontend/src/app/features/home/pages/HomePage.tsx around lines 71 - 76, The "Transfer" action object (icon: Send, label: t('home.transfer')) currently repeats the label in description and reuses the Pay route (onClick: () => navigate('/payments')); update the action so description uses the correct translation key (e.g., description: t('home.transferDescription') or the proper key your i18n uses) and/or point onClick to the correct route (e.g., navigate('/transfer')) as intended; also ensure the chosen translation key exists in the locale files and adjust tests/components that depend on this action if necessary.
+
+- Verify each finding against the current code and only fix it if needed.
+
+In @frontend/src/app/features/transactions/services/transactionService.ts around lines 37 - 46, The backend currently applies the `limit` in memory after fetching all rows; update the backend so the `limit` is pushed into the SQL query instead: change the repository method `findFilteredTransactions(...)` to accept a `limit` parameter and add `LIMIT :limit` (with the existing `ORDER BY t.createdAt DESC`) to the JPA/native query in `TransactionRepository`, update the service method `TransactionService.findFilteredTransactions` to forward the `limit` into that repository call (remove the `stream().limit()` usage), and ensure the controller reads the `limit` query param (which the frontend sends from `getTransactions` via params.limit) and passes it through to the service.  "path": "/api/transactions",
+  "fieldErrors": null
+}
+```
+
+Para erros de validação (400), o campo `fieldErrors` pode conter lista de `{ "field", "message", "rejectedValue" }`.
+
+Exceções de domínio tratadas:
+- `ResourceNotFoundException` → 404 Not Found
+- `InsufficientBalanceException` → 422 Unprocessable Entity
+- `BusinessException` → 422
+- `MethodArgumentNotValidException` → 400 com fieldErrors
+- `BadCredentialsException` → 401
+
+O frontend exibe as mensagens de erro via toasts (interceptor Axios + `getToastRef`).
 
 ## Testing
 
@@ -268,6 +323,13 @@ API documentation is available via Swagger:
 - Component tests for critical components (`TransactionForm`, `BalanceCard`)
 - Accessibility testing with `@axe-core/react`
 - User interaction testing with `@testing-library/user-event`
+
+## Troubleshooting
+
+- **CORS / 401 ao chamar API no frontend:** Confirme que `VITE_API_URL` aponta para o backend (ex: `http://localhost:8080/api`) e que o backend está rodando. Em dev, o proxy do Vite (`/api` → `http://localhost:8080`) evita CORS se o frontend usar path relativo `/api`.
+- **Flyway / migração:** O backend usa `ddl-auto: validate`; as tabelas devem ser criadas pelas migrations em `db/migration/`. Se o banco estiver vazio, rode o backend uma vez para aplicar Flyway.
+- **Token expirado:** O interceptor redireciona para `/login` em 401 e remove token/user do `localStorage`.
+- **Toasts não aparecem:** O `ToastProvider` deve envolver a árvore que usa o `apiClient`; o ref é registrado no mount do provider.
 
 ## Contributing
 

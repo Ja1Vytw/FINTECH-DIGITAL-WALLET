@@ -42,11 +42,7 @@ class TransactionService {
     limit?: number
   }): Promise<Transaction[]> {
     const response = await apiClient.get<Transaction[]>('/transactions', { params })
-    let transactions = response.data
-    if (params?.limit) {
-      transactions = transactions.slice(0, params.limit)
-    }
-    return transactions.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    return response.data
   }
 
   async getCategories(type?: TransactionType): Promise<Category[]> {

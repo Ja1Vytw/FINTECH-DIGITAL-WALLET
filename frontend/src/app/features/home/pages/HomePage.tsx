@@ -4,9 +4,11 @@ import { useTranslation } from 'react-i18next'
 import { walletService } from '@/app/features/wallet/services/walletService'
 import { transactionService, Transaction } from '@/app/features/transactions/services/transactionService'
 import { useAuth } from '@/app/core/hooks/useAuth'
+import { useToast } from '@/app/core/context/ToastContext'
 import { formatCurrency, formatDate } from '@/app/shared/utils/format'
 import { Card } from '@/app/shared/components/Card'
 import { Button } from '@/app/shared/components/Button'
+import { Skeleton } from '@/app/shared/components/Skeleton'
 import { 
   CreditCard, 
   Send, 
@@ -25,6 +27,7 @@ export function HomePage() {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const { user, logout } = useAuth()
+  const { addToast } = useToast()
   const [balance, setBalance] = useState(0)
   const [showBalance, setShowBalance] = useState(true)
   const [recentTransactions, setRecentTransactions] = useState<Transaction[]>([])
@@ -43,7 +46,8 @@ export function HomePage() {
       ])
       setBalance(balanceData.balance)
       setRecentTransactions(transactionsData)
-    } catch (error) {
+    } catch {
+      addToast(t('errors.loadFailed'), 'error')
     } finally {
       setIsLoading(false)
     }
@@ -67,8 +71,8 @@ export function HomePage() {
     {
       icon: <Send className="w-6 h-6" />,
       label: t('home.transfer'),
-      description: t('home.transfer'),
-      onClick: () => navigate('/payments'),
+      description: t('home.transferDescription'),
+      onClick: () => navigate('/transfer'),
       color: 'from-success to-emerald-600',
     },
     {
@@ -112,8 +116,17 @@ export function HomePage() {
                 {t('home.availableBalance')}
               </p>
               <div className="flex items-center gap-3">
-                <h2 className="text-4xl font-bold">
-                  {isLoading ? '...' : showBalance ? formatCurrency(balance, locale) : '••••••'}
+                {isLoading ? (
+                  <Skeleton className="h-10 w-40" />
+                ) : (
+                  <h2 className="text-4xl font-bold min-w-[140px]">
+                    {showBalance ? formatCurrency(balance, locale) : '••••••'}
+                  </h2>
+                )}
+                    formatCurrency(balance, locale)
+                  ) : (
+                    '••••••'
+                  )}
                 </h2>
                 <button
                   onClick={() => setShowBalance(!showBalance)}
@@ -173,7 +186,18 @@ export function HomePage() {
 
           <Card className="divide-y divide-[#e5e7eb] dark:divide-[#334155]">
             {isLoading ? (
-              <div className="p-8 text-center text-[#6b7280] dark:text-[#9ca3af]">{t('common.loading')}</div>
+              <div className="p-6 space-y-4">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="flex items-center gap-3">
+                    <Skeleton className="h-10 w-10 rounded-full flex-shrink-0" />
+                    <div className="flex-1 space-y-2">
+                      <Skeleton className="h-4 w-32" />
+                      <Skeleton className="h-3 w-24" />
+                    </div>
+                    <Skeleton className="h-5 w-20" />
+                  </div>
+                ))}
+              </div>
             ) : recentTransactions.length === 0 ? (
               <div className="p-8 text-center">
                 <Receipt className="w-12 h-12 text-[#6b7280] dark:text-[#9ca3af] mx-auto mb-3 opacity-50" />

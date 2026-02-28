@@ -2,6 +2,8 @@ package com.fintech.wallet.application.wallet;
 
 import com.fintech.wallet.domain.TransactionType;
 import com.fintech.wallet.domain.Wallet;
+import com.fintech.wallet.domain.exception.InsufficientBalanceException;
+import com.fintech.wallet.domain.exception.ResourceNotFoundException;
 import com.fintech.wallet.infrastructure.persistence.WalletRepository;
 import com.fintech.wallet.interfaces.dto.WalletDTO;
 import lombok.RequiredArgsConstructor;
@@ -18,7 +20,7 @@ public class WalletService {
     
     public WalletDTO getBalance(Long userId) {
         Wallet wallet = walletRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Carteira não encontrada"));
+                .orElseThrow(() -> new ResourceNotFoundException("Carteira", userId));
         
         return WalletDTO.builder()
                 .id(wallet.getId())
@@ -30,7 +32,7 @@ public class WalletService {
     @Transactional
     public Wallet updateBalance(Long walletId, BigDecimal amount, TransactionType type) {
         Wallet wallet = walletRepository.findById(walletId)
-                .orElseThrow(() -> new IllegalArgumentException("Carteira não encontrada"));
+                .orElseThrow(() -> new ResourceNotFoundException("Carteira", walletId));
         
         BigDecimal newBalance;
         if (type == TransactionType.INCOME) {
@@ -38,7 +40,7 @@ public class WalletService {
         } else {
             newBalance = wallet.getBalance().subtract(amount);
             if (newBalance.compareTo(BigDecimal.ZERO) < 0) {
-                throw new IllegalArgumentException("Saldo insuficiente. Saldo atual: " + wallet.getBalance());
+                throw new InsufficientBalanceException(wallet.getBalance());
             }
         }
         
@@ -50,7 +52,7 @@ public class WalletService {
     
     public Wallet getWalletByUserId(Long userId) {
         return walletRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Carteira não encontrada"));
+                .orElseThrow(() -> new ResourceNotFoundException("Carteira", userId));
     }
 }
 
