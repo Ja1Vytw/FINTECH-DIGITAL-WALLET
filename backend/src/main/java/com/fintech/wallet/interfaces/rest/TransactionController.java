@@ -37,10 +37,11 @@ public class TransactionController {
             @RequestParam(required = false) Long categoryId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate,
+            @RequestParam(required = false) Integer limit,
             Authentication authentication) {
         Long userId = Long.parseLong(authentication.getName());
         List<TransactionDTO> transactions = transactionService.getTransactions(
-                userId, type, categoryId, startDate, endDate
+                userId, type, categoryId, startDate, endDate, limit
         );
         return ResponseEntity.ok(transactions);
     }

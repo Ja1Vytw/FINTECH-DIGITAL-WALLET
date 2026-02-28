@@ -55,6 +55,7 @@
     "pay": "Pagar",
     "payDescription": "PIX, Transferência, Boleto",
     "transfer": "Transferir",
+    "transferDescription": "Envie dinheiro para outra conta",
     "deposit": "Depositar",
     "statement": "Extrato",
     "recentTransactions": "Últimas transações",
@@ -180,5 +181,10 @@
     "disabled": "Desativado",
     "change": "Alterar",
     "description": "Gerencie as configurações e preferências da sua conta"
+  },
+  "errors": {
+    "pageNotFound": "Página não encontrada",
+    "pageNotFoundDescription": "A URL que você acessou não existe ou foi movida.",
+    "loadFailed": "Falha ao carregar dados. Tente novamente."
   }
 }

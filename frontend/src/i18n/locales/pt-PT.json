@@ -55,6 +55,7 @@
     "pay": "Pagar",
     "payDescription": "PIX, Transferência, Recibo",
     "transfer": "Transferir",
+    "transferDescription": "Envie dinheiro para outra conta",
     "deposit": "Depositar",
     "statement": "Extrato",
     "recentTransactions": "Transações recentes",
@@ -180,5 +181,10 @@
     "disabled": "Desativado",
     "change": "Alterar",
     "description": "Gerir as definições e preferências da sua conta"
+  },
+  "errors": {
+    "pageNotFound": "Página não encontrada",
+    "pageNotFoundDescription": "O URL que acedeu não existe ou foi movido.",
+    "loadFailed": "Falha ao carregar dados. Tente novamente."
   }
 }

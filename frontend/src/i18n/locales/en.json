@@ -55,6 +55,7 @@
     "pay": "Pay",
     "payDescription": "PIX, Transfer, Bill",
     "transfer": "Transfer",
+    "transferDescription": "Send money to another account",
     "deposit": "Deposit",
     "statement": "Statement",
     "recentTransactions": "Recent Transactions",
@@ -180,5 +181,10 @@
     "disabled": "Disabled",
     "change": "Change",
     "description": "Manage your account settings and preferences"
+  },
+  "errors": {
+    "pageNotFound": "Page not found",
+    "pageNotFoundDescription": "The URL you requested does not exist or has been moved.",
+    "loadFailed": "Failed to load data. Try again."
   }
 }

@@ -47,8 +47,8 @@ public class TransactionService {
         return transactionMapper.toDTO(transaction);
     }
     
-    public List<TransactionDTO> getTransactions(Long userId, TransactionType type, Long categoryId, 
-                                                LocalDateTime startDate, LocalDateTime endDate) {
+    public List<TransactionDTO> getTransactions(Long userId, TransactionType type, Long categoryId,
+                                                LocalDateTime startDate, LocalDateTime endDate, Integer limit) {
         Wallet wallet = walletService.getWalletByUserId(userId);
         
         List<Transaction> transactions = transactionRepository.findFilteredTransactions(
@@ -57,6 +57,7 @@ public class TransactionService {
         
         return transactions.stream()
                 .map(transactionMapper::toDTO)
+                .limit(limit != null && limit > 0 ? limit : Long.MAX_VALUE)
                 .collect(Collectors.toList());
     }
     

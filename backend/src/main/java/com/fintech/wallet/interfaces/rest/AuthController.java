@@ -2,6 +2,7 @@ package com.fintech.wallet.interfaces.rest;
 
 import com.fintech.wallet.application.auth.AuthService;
 import com.fintech.wallet.domain.User;
+import com.fintech.wallet.domain.exception.ResourceNotFoundException;
 import com.fintech.wallet.infrastructure.mappers.UserMapper;
 import com.fintech.wallet.infrastructure.persistence.UserRepository;
 import com.fintech.wallet.interfaces.dto.AuthResponseDTO;
@@ -40,7 +41,7 @@ public class AuthController {
     public ResponseEntity<UserDTO> getCurrentUser(Authentication authentication) {
         Long userId = Long.parseLong(authentication.getName());
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Usuário", userId));
         
         return ResponseEntity.ok(userMapper.toDTO(user));
     }

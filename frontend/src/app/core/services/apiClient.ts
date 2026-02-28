@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { getToastRef } from '@/app/core/context/toastRef'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api'
 
@@ -24,6 +25,12 @@ apiClient.interceptors.response.use(
       localStorage.removeItem('token')
       localStorage.removeItem('user')
       window.location.href = '/login'
+      return Promise.reject(error)
+    }
+    const showToast = getToastRef()
+    if (showToast && error.response?.status && error.response.status >= 400) {
+      const message = error.response?.data?.message ?? error.message ?? 'Erro na requisição'
+      showToast(message, 'error')
     }
     return Promise.reject(error)
   }
