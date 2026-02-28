@@ -116,10 +116,13 @@ export function HomePage() {
                 {t('home.availableBalance')}
               </p>
               <div className="flex items-center gap-3">
-                <h2 className="text-4xl font-bold min-w-[140px]">
-                  {isLoading ? (
-                    <Skeleton className="h-10 w-40 inline-block" />
-                  ) : showBalance ? (
+                {isLoading ? (
+                  <Skeleton className="h-10 w-40" />
+                ) : (
+                  <h2 className="text-4xl font-bold min-w-[140px]">
+                    {showBalance ? formatCurrency(balance, locale) : '••••••'}
+                  </h2>
+                )}
                     formatCurrency(balance, locale)
                   ) : (
                     '••••••'
